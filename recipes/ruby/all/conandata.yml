@@ -1,4 +1,7 @@
 sources:
+  "3.4.13":
+    url: "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz"
+    sha256: "d0d3bf3dd8c224a3c3b7ecd816a0f1b2cbcf4f87b5afcbdbe91d3fef177f351a"
   "3.3.0":
     url: "https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.0.tar.gz"
     sha256: "96518814d9832bece92a85415a819d4893b307db5921ae1f0f751a9a89a56b7d"
@@ -9,6 +12,19 @@ sources:
     url: "https://cache.ruby-lang.org/pub/ruby/3.1/ruby-3.1.0.tar.gz"
     sha256: "50a0504c6edcb4d61ce6b8cfdbddaa95707195fab0ecd7b5e92654b2a9412854"
 patches:
+  "3.4.13":
+    - patch_file: "patches/ruby-3.4.13-conan.patch"
+      patch_description: "Adapt Ruby 3.4.13 for Conan dependencies and build platforms"
+      patch_type: "portability"
+    - patch_file: "patches/ruby-3.4.13-digest-static.patch"
+      patch_description: "Match digest metadata function linkage for static extensions"
+      patch_type: "portability"
+    - patch_file: "patches/ruby-3.4.13-mswin-exports.patch"
+      patch_description: "Preserve leading underscores in 64-bit MSVC exports"
+      patch_type: "portability"
+    - patch_file: "patches/ruby-3.4.13-mswin-opt-dir.patch"
+      patch_description: "Preserve optional dependency paths in Windows configure arguments"
+      patch_type: "portability"
   "3.3.0":
     - patch_file: "patches/0001-darwin-includedir-3.2.2.patch"
       patch_description: "Remove SDKROOT on macOS"
