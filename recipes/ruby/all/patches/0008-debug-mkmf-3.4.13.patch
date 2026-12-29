@@ -1,0 +1,32 @@
+Subject: debug-mkmf-3.4.13
+
+Add focused diagnostics for mkmf linking and pkg-config discovery.
+
+diff --git a/ext/openssl/extconf.rb b/ext/openssl/extconf.rb
+--- a/ext/openssl/extconf.rb
++++ b/ext/openssl/extconf.rb
+@@ -114,3 +114,4 @@ end
+ 
+ Logging::message "=== Checking for required stuff... ===\n"
++Logging::message "dir_config_given: #{dir_config_given}"
+ pkg_config_found = !dir_config_given && pkg_config("openssl") && have_header("openssl/ssl.h")
+diff --git a/lib/mkmf.rb b/lib/mkmf.rb
+--- a/lib/mkmf.rb
++++ b/lib/mkmf.rb
+@@ -607,4 +607,9 @@ module MakeMakefile
+   def try_link0(src, opt = "", ldflags: "", **opts, &b) # :nodoc:
+     exe = CONFTEST+$EXEEXT
++    Logging.message("\n====== try_link0 ======\n")
++    Logging.message("src = %s\n", src)
++    Logging.message("opt = %s\n", opt)
++    Logging.message("ldflags = %s\n", ldflags)
+     cmd = link_command(ldflags, opt)
++    Logging.message("Trying #{exe}: #{cmd}\n")
+     if $universal
+diff --git a/lib/mkmf.rb b/lib/mkmf.rb
+--- a/lib/mkmf.rb
++++ b/lib/mkmf.rb
+@@ -1958,2 +1958,3 @@ module MakeMakefile
+   def pkg_config(pkg, *options)
++    Logging.message("pkg-config for %s, options=%s\n", pkg, options)
+     fmt = "not found"

@@ -1,0 +1,10 @@
+diff --git a/win32/Makefile.sub b/win32/Makefile.sub
+--- a/win32/Makefile.sub
++++ b/win32/Makefile.sub
+@@ -300,4 +300,6 @@ ARCH_FLAG = $(PROCESSOR_FLAG)
+ !endif
+ !if !defined(CFLAGS)
+ CFLAGS = $(CFLAGS_NO_ARCH) $(ARCH_FLAG)
++!else
++CFLAGS = $(CFLAGS) $(WARNFLAGS)
+ !endif
