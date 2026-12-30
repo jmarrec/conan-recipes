@@ -1,0 +1,40 @@
+diff --git a/ext/openssl/extconf.rb b/ext/openssl/extconf.rb
+--- a/ext/openssl/extconf.rb
++++ b/ext/openssl/extconf.rb
+@@ -62,4 +62,5 @@ def find_openssl_library
+     # required for static OpenSSL libraries
+     have_library("gdi32") # OpenSSL <= 1.0.2 (for RAND_screen())
+     have_library("crypt32")
++    have_library("advapi32")
+   end
+@@ -72,7 +73,11 @@ def find_openssl_library
+ 
+   if $mswin
+     # OpenSSL >= 1.1.0: libcrypto.lib and libssl.lib.
++    # Potentially with 'd' appended (Conan Center Index)
+     if have_library("libcrypto", "CRYPTO_malloc") &&
+-        have_library("libssl", "SSL_new")
++         have_library("libssl", "SSL_new")
++       return true
++    elsif have_library("libcryptod", "CRYPTO_malloc") &&
++         have_library("libssld", "SSL_new")
+       return true
+     end
+@@ -110,4 +115,8 @@ end
+ Logging::message "=== Checking for required stuff... ===\n"
+ pkg_config_found = !dir_config_given && pkg_config("openssl") && have_header("openssl/ssl.h")
++
++# Force pkg-config discovery even when dir_config is present, so Conan's
++# generated metadata and library order are retained.
++pkg_config("openssl")
+ 
+ if !pkg_config_found && !find_openssl_library
+diff --git a/ext/zlib/extconf.rb b/ext/zlib/extconf.rb
+--- a/ext/zlib/extconf.rb
++++ b/ext/zlib/extconf.rb
+@@ -11,4 +11,4 @@ require 'rbconfig'
+ dir_config 'zlib'
+ 
+ libs = $libs
+-have_zlib = %w'z libz zlib1 zlib zdll zlibwapi'.any? {|z| have_library(z, 'deflateReset(NULL)', 'zlib.h')}
++have_zlib = %w'z zlibstatic zlibstaticd zlib zlibd libz zlib1 zdll zlibwapi'.any? {|z| have_library(z, 'deflateReset(NULL)', 'zlib.h')}

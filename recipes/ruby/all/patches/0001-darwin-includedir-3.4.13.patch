@@ -1,0 +1,10 @@
+diff --git a/tool/mkconfig.rb b/tool/mkconfig.rb
+--- a/tool/mkconfig.rb
++++ b/tool/mkconfig.rb
+@@ -133,6 +133,4 @@ File.foreach "config.status" do |line|
+       val = '"$(target_cpu)-$(target_vendor)-$(target_os)"'
+     when /^host(?:_(?:os|vendor|cpu|alias))?$/
+       val = %["$(#{name.sub(/^host/, 'target')})"]
+-    when /^includedir$/
+-      val = '"$(SDKROOT)"'+val if /darwin/ =~ arch
+     end

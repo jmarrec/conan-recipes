@@ -1,0 +1,13 @@
+diff --git a/win32/Makefile.sub b/win32/Makefile.sub
+--- win32/Makefile.sub
++++ win32/Makefile.sub
+@@ -677,7 +677,9 @@
+ !if defined(ABI_VERSION)
+ #define RUBY_ABI_VERSION $(ABI_VERSION)
+ !endif
++#ifndef _WIN32_WINNT
+ #define _WIN32_WINNT $(NTVER)
++#endif
+ #define STDC_HEADERS 1
+ #define HAVE_SYS_TYPES_H 1
+ #define HAVE_SYS_STAT_H 1

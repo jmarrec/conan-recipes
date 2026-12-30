@@ -1,0 +1,78 @@
+diff --git a/lib/mkmf.rb b/lib/mkmf.rb
+index 38a5a15..10b4738 100644
+--- a/lib/mkmf.rb
++++ b/lib/mkmf.rb
+@@ -2951,7 +2951,20 @@ MESSAGE
+   ##
+   # A C main function which does no work
+ 
+-  MAIN_DOES_NOTHING = config_string('MAIN_DOES_NOTHING') || "int main(int argc, char **argv)\n{\n  return !!argv[argc];\n}"
++  MAIN_DOES_NOTHING = config_string('MAIN_DOES_NOTHING') || <<-SRC
++int main(int argc, char **argv)
++{
++  return !!argv[argc];
++}
++
++int rb_hasFile(const char *t_filename) {
++  return 0;
++}
++
++int rb_require_embedded(const char *t_filename) {
++  return 0;
++}
++SRC
+ 
+   ##
+   # The type names for convertible_int
+diff --git a/load.c b/load.c
+index d428fbe..c7b2269 100644
+--- a/load.c
++++ b/load.c
+@@ -23,6 +23,9 @@
+ #include "ractor_core.h"
+ #include "vm_core.h"
+ 
++int rb_hasFile(const char *t_filename);
++int rb_require_embedded(const char *t_filename);
++
+ #define IS_RBEXT(e) (strcmp((e), ".rb") == 0)
+ #define IS_SOEXT(e) (strcmp((e), ".so") == 0 || strcmp((e), ".o") == 0)
+ #define IS_DLEXT(e) (strcmp((e), DLEXT) == 0)
+@@ -1456,5 +1459,8 @@ rb_require(const char *fname)
+ {
+     struct RString fake = {RBASIC_INIT};
+     VALUE str = rb_setup_fake_str(&fake, fname, strlen(fname), 0);
++    if (rb_hasFile(fname)) {
++        return rb_require_embedded(fname);
++    }
+     return rb_require_string_internal(str, true);
+ }
+diff --git a/main.c b/main.c
+index 525189d..e75ec6b 100644
+--- a/main.c
++++ b/main.c
+@@ -61,3 +61,11 @@ main(int argc, char **argv)
+     ruby_sysinit(&argc, &argv);
+     return ruby_start_main(rb_main, argc, argv);
+ }
++
++int rb_hasFile(const char *t_filename) {
++  return 0;
++}
++
++int rb_require_embedded(const char *t_filename) {
++  return 0;
++}
+diff --git a/win32/Makefile.sub b/win32/Makefile.sub
+index 1e4ae2e..e8775db 100644
+--- a/win32/Makefile.sub
++++ b/win32/Makefile.sub
+@@ -1152,7 +1152,7 @@ $(LIBRUBY_SO):	$(LIBRUBY_A) $(DLDOBJS) $(RUBYDEF) $(RUBY_SO_NAME).res
+ 		@-$(PRE_LIBRUBY_UPDATE)
+ !endif
+ 		$(ECHO) linking shared-library $(@:\=/)
+-		$(Q) $(LDSHARED) $(DLDOBJS) $(LIBRUBY_A) \
++		$(Q) $(LDSHARED) $(MAINOBJ) $(DLDOBJS) $(LIBRUBY_A) \
+ 			$(RUBY_SO_NAME).res $(SOLIBS) $(EXTSOLIBS) $(LIBS) \
+ 			$(OUTFLAG)$@ -link $(LDFLAGS) $(XLDFLAGS) \
+ 			$(LIBRUBY_DLDFLAGS)

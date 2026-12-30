@@ -1,0 +1,73 @@
+Subject: openstudio_specific-3.4.13
+
+Add rb_hasFile and rb_require_embedded so OpenStudio can embed gems.
+
+diff --git a/lib/mkmf.rb b/lib/mkmf.rb
+--- a/lib/mkmf.rb
++++ b/lib/mkmf.rb
+@@ -2935,4 +2935,18 @@ module MakeMakefile
+   ##
+   # A C main function which does no work
+ 
+-  MAIN_DOES_NOTHING = config_string('MAIN_DOES_NOTHING') || "int main(int argc, char **argv)\n{\n  return !!argv[argc];\n}"
++  MAIN_DOES_NOTHING = config_string('MAIN_DOES_NOTHING') || <<-SRC
++int main(int argc, char **argv)
++{
++  return !!argv[argc];
++}
++
++int rb_hasFile(const char *t_filename) {
++  return 0;
++}
++
++int rb_require_embedded(const char *t_filename) {
++  return 0;
++}
++SRC
++
+diff --git a/load.c b/load.c
+--- a/load.c
++++ b/load.c
+@@ -20,4 +20,7 @@
+ #include "ruby/util.h"
+ #include "ractor_core.h"
++
++int rb_hasFile(const char *t_filename);
++int rb_require_embedded(const char *t_filename);
+ 
+ static VALUE ruby_dln_libmap;
+@@ -1426,5 +1429,9 @@ rb_require(const char *fname)
+ {
+     struct RString fake = {RBASIC_INIT};
+     VALUE str = rb_setup_fake_str(&fake, fname, strlen(fname), 0);
++  if (rb_hasFile(fname)) {
++    return rb_require_embedded(fname);
++  } else {
+     return rb_require_string_internal(str, true);
++  }
+ }
+diff --git a/main.c b/main.c
+--- a/main.c
++++ b/main.c
+@@ -68,4 +68,12 @@ main(int argc, char **argv)
+     return rb_main(argc, argv);
+ }
++
++int rb_hasFile(const char *t_filename) {
++  return 0;
++}
++
++int rb_require_embedded(const char *t_filename) {
++  return 0;
++}
+ 
+ #ifdef RUBY_ASAN_ENABLED
+diff --git a/win32/Makefile.sub b/win32/Makefile.sub
+--- a/win32/Makefile.sub
++++ b/win32/Makefile.sub
+@@ -1255,4 +1255,4 @@ $(LIBRUBY_SO):	$(LIBRUBY_A) $(DLDOBJS) $(RUBYDEF) $(RUBY_SO_NAME).res
+ !endif
+ 		$(ECHO) linking shared-library $(@:\=/)
+-		$(Q) $(LDSHARED) $(DLDOBJS) $(LIBRUBY_A) \
++		$(Q) $(LDSHARED) $(MAINOBJ) $(DLDOBJS) $(LIBRUBY_A) \
+ 			$(RUBY_SO_NAME).res $(SOLIBS) $(EXTSOLIBS) $(LIBS) \

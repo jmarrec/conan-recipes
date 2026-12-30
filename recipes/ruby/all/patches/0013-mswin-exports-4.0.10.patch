@@ -1,0 +1,13 @@
+diff --git a/win32/mkexports.rb b/win32/mkexports.rb
+index 44bda94..c008f20 100644
+--- a/win32/mkexports.rb
++++ b/win32/mkexports.rb
+@@ -119,7 +119,7 @@ class Exports::Mswin < Exports
+           if noprefix or /^[@_]/ =~ l
+             next if /(?!^)@.*@/ =~ l || /@[[:xdigit:]]{8,32}$/ =~ l ||
+                     /^_?#{PrivateNames}/o =~ l
+-            l.sub!(/^[@_]/, '') if /@\d+$/ !~ l
++            l.sub!(/^[@_]/, '') if !noprefix && /@\d+$/ !~ l
+           elsif !l.sub!(/^(\S+) \([^@?\`\']*\)$/, '\1')
+             next
+           end

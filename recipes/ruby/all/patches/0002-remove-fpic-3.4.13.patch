@@ -1,0 +1,12 @@
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -3069,7 +3069,5 @@ STATIC=
+       # mkmf.rb's have_header() to fail if the desired resource happens to be
+       # installed in the /usr/local tree.
+       RUBY_APPEND_OPTION(CCDLFLAGS, -fno-common)],
+-    [bsdi*|cygwin*|msys*|mingw*|aix*|interix*], [ ],
+-    [
+-      RUBY_APPEND_OPTION(CCDLFLAGS, -fPIC)])
++    [ ])
+   ], [

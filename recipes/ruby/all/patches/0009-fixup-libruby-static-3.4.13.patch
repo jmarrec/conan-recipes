@@ -1,0 +1,46 @@
+Subject: fixup-libruby-static-3.4.13
+
+Replace dummy extension and encoding initializers with the generated initializers.
+
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -488,6 +488,17 @@ host_alias=$target_alias
+ 
+ AC_CACHE_CHECK([for $AR flags], [rb_cv_arflags], [
+     AS_IF([$AR rcD conftest.a > /dev/null 2>&1 && rm conftest.a],
+-	[rb_cv_arflags=rcD], [rb_cv_arflags=rcu])
++    [
++        rb_cv_arflags=rcD
++        rb_cv_ardeleteflags=dD
++        rb_cv_arappendflags=rD
++    ],
++    [
++        rb_cv_arflags=rcu
++        rb_cv_ardeleteflags=d
++        rb_cv_arappendflags=r
++    ])
+ ])
+ AC_SUBST(ARFLAGS, ["$rb_cv_arflags "])
++AC_SUBST(ARDELETEFLAGS, ["$rb_cv_ardeleteflags "])
++AC_SUBST(ARAPPENDFLAGS, ["$rb_cv_arappendflags "])
+diff --git a/template/Makefile.in b/template/Makefile.in
+--- a/template/Makefile.in
++++ b/template/Makefile.in
+@@ -228,3 +228,5 @@ NM            = @NM@
+ AR            = @AR@
+ ARFLAGS       = @ARFLAGS@$(empty)
++ARDELETEFLAGS = @ARDELETEFLAGS@$(empty)
++ARAPPENDFLAGS = @ARAPPENDFLAGS@$(empty)
+ RANLIB        = @RANLIB@
+@@ -351,4 +353,10 @@ $(LIBRUBY_A):
+ 		$(Q) $(AR) $(ARFLAGS) $@ $(LIBRUBY_A_OBJS) $(INITOBJS)
+ 		@-$(RANLIB) $@ 2> /dev/null || true
++
++final-libruby-a: $(LIBRUBY_A)
++		$(ECHO) Replacing dummy initializers in static-library $(LIBRUBY_A)
++		$(AR) $(ARDELETEFLAGS) $(LIBRUBY_A) $(INITOBJS)
++		$(AR) $(ARAPPENDFLAGS) $(LIBRUBY_A) $(EXTOBJS) enc/encinit.$(OBJEXT)
++		@-$(RANLIB) $(LIBRUBY_A) 2> /dev/null || true
+ 
+ verify-static-library: $(LIBRUBY_A)
