@@ -1,0 +1,44 @@
+diff --git a/win32/configure.bat b/win32/configure.bat
+index b1617ac..5fe3163 100644
+--- a/win32/configure.bat
++++ b/win32/configure.bat
+@@ -70,6 +70,9 @@ if "%1" == "--help" goto :help
+     set witharg=
+   ) else if "%witharg%" == "" (
+     echo>>%confargs%  %1 \
++  ) else if "%witharg%" == "opt" (
++    echo>>%confargs% ;%1\
++    call :add-opt-dir %1
+   ) else (
+     echo>>%confargs% ,%1\
+   )
+@@ -247,19 +250,22 @@ goto :loop ;
+ :opt-dir
+   set opt=%~2
+   for %%I in (%opt:;= %) do (
+-    set d=%%I
+-    call pushd %%d:/=\%% && (
+-      call set XINCFLAGS=%%XINCFLAGS%% -I%%CD:\=/%%/include
+-      call set XLDFLAGS=%%XLDFLAGS%% -libpath:%%CD:\=/%%/lib
+-      popd
+-    )
++    call :add-opt-dir %%I
+   )
+ :witharg
+   echo>>%confargs%  %1=%2\
+-  set witharg=1
++  if "%1" == "--with-opt-dir" (set witharg=opt) else (set witharg=1)
+   shift
+   shift
+ goto :loop ;
++:add-opt-dir
++  set d=%~1
++  call pushd "%%d:/=\%%" && (
++    call set XINCFLAGS=%%XINCFLAGS%% -I%%CD:\=/%%/include
++    call set XLDFLAGS=%%XLDFLAGS%% -libpath:%%CD:\=/%%/lib
++    popd
++  )
++  exit /b
+ :withoutarg
+   echo>>%confargs%  %1 \
+   shift

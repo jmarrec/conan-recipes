@@ -1,0 +1,13 @@
+diff --git a/ext/digest/digest.h b/ext/digest/digest.h
+index c5c3758..b3fafb0 100644
+--- a/ext/digest/digest.h
++++ b/ext/digest/digest.h
+@@ -79,7 +79,7 @@ rb_digest_make_metadata(const rb_digest_metadata_t *meta)
+ #if defined(EXTSTATIC) && EXTSTATIC
+     /* The extension is built as a static library, so safe to refer to
+      * rb_digest_wrap_metadata directly. */
+-    extern VALUE rb_digest_wrap_metadata(const rb_digest_metadata_t *meta);
++    RUBY_FUNC_EXPORTED VALUE rb_digest_wrap_metadata(const rb_digest_metadata_t *meta);
+     return rb_digest_wrap_metadata(meta);
+ #else
+     /* The extension is built as a shared library, so we can't refer

@@ -1,0 +1,14 @@
+diff --git a/win32/Makefile.sub b/win32/Makefile.sub
+index 0f26361..96c4bfd 100644
+--- a/win32/Makefile.sub
++++ b/win32/Makefile.sub
+@@ -665,7 +665,9 @@ $(CONFIG_H): $(MKFILES) $(srcdir)/win32/Makefile.sub $(win_srcdir)/Makefile.sub
+ !if defined(ABI_VERSION)
+ #define RUBY_ABI_VERSION $(ABI_VERSION)
+ !endif
++#ifndef _WIN32_WINNT
+ #define _WIN32_WINNT $(NTVER)
++#endif
+ #define STDC_HEADERS 1
+ #define HAVE_SYS_TYPES_H 1
+ #define HAVE_SYS_STAT_H 1

@@ -1,0 +1,47 @@
+diff --git a/ext/openssl/extconf.rb b/ext/openssl/extconf.rb
+index 06ed4f6..954158f 100644
+--- a/ext/openssl/extconf.rb
++++ b/ext/openssl/extconf.rb
+@@ -63,6 +63,7 @@ def find_openssl_library
+   if $mswin || $mingw
+     # required for static OpenSSL libraries
+     have_library("crypt32")
++    have_library("advapi32")
+   end
+ 
+   return false unless have_header("openssl/ssl.h")
+@@ -73,9 +74,13 @@ def find_openssl_library
+ 
+   if $mswin
+     # OpenSSL >= 1.1.0: libcrypto.lib and libssl.lib.
++    # Conan can append "d" to the MSVC library names in Debug builds.
+     if have_library("libcrypto", "CRYPTO_malloc") &&
+         have_library("libssl", "SSL_new")
+       return true
++    elsif have_library("libcryptod", "CRYPTO_malloc") &&
++        have_library("libssld", "SSL_new")
++      return true
+     end
+ 
+     # LibreSSL: libcrypto-##.lib and libssl-##.lib, where ## is the ABI version
+@@ -104,6 +109,7 @@ end
+ 
+ Logging::message "=== Checking for required stuff... ===\n"
+ pkg_config_found = !dir_config_given && pkg_config("openssl") && have_header("openssl/ssl.h")
++pkg_config("openssl")
+ 
+ if !pkg_config_found && !find_openssl_library
+   Logging::message "=== Checking for required stuff failed. ===\n"
+diff --git a/ext/zlib/extconf.rb b/ext/zlib/extconf.rb
+index 2b2dbb1..2abc037 100644
+--- a/ext/zlib/extconf.rb
++++ b/ext/zlib/extconf.rb
+@@ -11,7 +11,7 @@ require 'rbconfig'
+ dir_config 'zlib'
+ 
+ libs = $libs
+-have_zlib = %w'z libz zlib1 zlib zdll zlibwapi'.any? {|z| have_library(z, 'deflateReset(NULL)', 'zlib.h')}
++have_zlib = %w'z zlibstatic zlibstaticd zlib zlibd libz zlib1 zdll zlibwapi'.any? {|z| have_library(z, 'deflateReset(NULL)', 'zlib.h')}
+ 
+ unless have_zlib
+   $libs = libs
