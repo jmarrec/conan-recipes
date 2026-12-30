@@ -16,6 +16,11 @@ sources:
     sha256: "50a0504c6edcb4d61ce6b8cfdbddaa95707195fab0ecd7b5e92654b2a9412854"
 patches:
   "4.0.10":
+    # 0005: Ruby 4.0 already handles Windows pkg-config flags and linker options.
+    # 0007 and 0008: The older Makefile and mkmf patches add diagnostics only;
+    # they have not been ported to 4.0.
+    # 0011: Windows ARM64 support is present upstream.
+    # The 3.1-only GMP directory backport is also present upstream.
     - patch_file: "patches/0001-darwin-includedir-4.0.10.patch"
       patch_description: "Remove SDKROOT on macOS"
       patch_type: "portability"
